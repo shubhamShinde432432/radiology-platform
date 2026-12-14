@@ -1,0 +1,15 @@
+2026-10-16 10:19:48  ERROR    ApiKey is empty in D:\Radiology software\radiology-platform\scripts\watcher_config.ini. Set it to match AUTO_INGEST_API_KEY in the backend.
+2026-10-16 10:21:43  INFO     Radiology Platform - DICOM folder watcher started
+2026-10-16 10:21:43  INFO       Watch folder   : C:\DICOM_IN
+2026-10-16 10:21:43  INFO       Backend        : http://127.0.0.1:8010
+2026-10-16 10:21:43  INFO       Processed to   : C:\DICOM_PROCESSED
+2026-10-16 10:21:43  INFO       Unmatched to   : C:\DICOM_UNMATCHED
+2026-10-16 10:21:43  INFO       Failed to      : C:\DICOM_FAILED
+2026-10-16 10:21:43  INFO       Poll every     : 3 s
+2026-10-16 10:21:43  INFO     Press Ctrl+C to stop.
+2026-10-16 10:22:16  INFO     New file: test_ct.dcm (986 bytes)
+2026-10-16 10:22:18  INFO       OK       -> test_ct__20261016-102218.dcm
+2026-10-16 10:23:21  INFO     New file: unknown_test.dcm (986 bytes)
+2026-10-16 10:23:23  WARNING    UNMATCHED-> unknown_test__20261016-102323.dcm  ({"detail":"No patient with MRN 'UNKNOWN-1'. Create the patient in the app first, then scan."})
+2026-10-16 10:23:38  INFO     New file: unknown_test.dcm (986 bytes)
+2026-10-16 10:23:40  WARNING    UNMATCHED-> unknown_test__20261016-102340.dcm  ({"detail":"No patient with MRN 'UNKNOWN-1'. Create the patient in the app first, then scan."})

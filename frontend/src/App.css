@@ -1,0 +1,9 @@
+/* Fix for Sidebar layout */
+.main {
+  margin-left: 260px; /* Matches sidebar width */
+  width: calc(100% - 260px);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: auto; /* Fixes horizontal scrolling */
+}
