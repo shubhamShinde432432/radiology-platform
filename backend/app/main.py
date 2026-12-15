@@ -229,3 +229,26 @@ if os.path.isdir(frontend_dist):
         if os.path.isfile(candidate):
             return FileResponse(candidate)
         return FileResponse(os.path.join(frontend_dist, "index.html"))
+@app.post("/api/seed-admin")
+def seed_admin():
+    from app.database import SessionLocal
+    from app.models import User
+    from app.security import get_password_hash  # adjust if your hash function is named differently
+
+    db = SessionLocal()
+    try:
+        existing = db.query(User).filter(User.username == "Sachin@2008").first()
+        if existing:
+            return {"message": "Admin already exists"}
+        user = User(
+            username="Sachin@2008",
+            password_hash=get_password_hash("Sachin@2008"),
+            role="ADMIN",
+            full_name="Sachin Admin",
+            active=True
+        )
+        db.add(user)
+        db.commit()
+        return {"message": "Admin created successfully"}
+    finally:
+        db.close()    
