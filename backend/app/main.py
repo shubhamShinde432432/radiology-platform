@@ -5,10 +5,10 @@ Radiology Platform - Backend Entry Point
 import os
 import shutil
 import datetime
-from fastapi import FastAPI, UploadFile, File, Depends, HTTPException
+from fastapi import FastAPI, UploadFile, File, Depends, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -28,6 +28,20 @@ from app.routers import reports as reports_router
 from app.routers import emergency as emergency_router
 
 app = FastAPI(title="Radiology Platform API", version="0.1.0")
+
+
+@app.exception_handler(Exception)
+async def catch_all_exception(request: Request, exc: Exception):
+    origin = request.headers.get("Origin")
+    headers = {}
+    if origin:
+        headers["Access-Control-Allow-Origin"] = origin
+    return JSONResponse(
+        status_code=500,
+        content={"detail": f"Server error: {str(exc)}"},
+        headers=headers
+    )
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -133,6 +147,7 @@ def get_billing_stats(db: Session = Depends(get_db)):
 # -------------------------------------------------------------------
 @app.post("/api/patients/{patient_id}/dicom")
 async def upload_dicom_file(
+    request: Request,
     patient_id: int,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),

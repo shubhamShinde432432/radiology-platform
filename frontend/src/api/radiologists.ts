@@ -7,6 +7,7 @@ export interface Radiologist {
   phone: string | null;
   registration_number: string | null;
   active: boolean;
+  signature_url?: string | null;
 }
 
 export interface RadiologistCreate {
@@ -15,6 +16,7 @@ export interface RadiologistCreate {
   phone?: string | null;
   registration_number?: string | null;
   active?: boolean;
+  
 }
 
 export interface RadiologistWithUserCreate extends RadiologistCreate {

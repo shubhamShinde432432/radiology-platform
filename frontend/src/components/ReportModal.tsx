@@ -38,7 +38,7 @@ export default function ReportModal({ patientId, patientName, onClose, onSuccess
           setStatus(r.status);
         }
       })
-      .catch(err => console.log("No existing report found"))
+      
       .finally(() => setLoading(false));
   }, [patientId]);
 

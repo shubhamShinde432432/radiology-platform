@@ -144,7 +144,14 @@ export default function ReportsPage() {
           )}
         </div>
       </div>
-      {openStudy && (<ReportModal study={openStudy} onClose={() => setOpenStudy(null)} onChanged={load} />)}
+     {openStudy && (
+  <ReportModal 
+    patientId={openStudy.patient_id} 
+    patientName={openStudy.patient_name} 
+    onClose={() => setOpenStudy(null)} 
+    onSuccess={load} 
+  />
+)}
     </div>
   );
 }

@@ -14,6 +14,7 @@ export interface Study {
   workflow_status: string;
   orthanc_study_id: string | null;
   study_instance_uid: string | null;
+  created_at?: string;
 }
 
 export interface StudyCreate {

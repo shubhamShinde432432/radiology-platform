@@ -10,7 +10,7 @@ interface Props {
   studyId: number;
 }
 
-const DoctorReportModal = forwardRef<DoctorReportModalRef, Props>(({ patientName, studyId }, ref) => {
+const DoctorReportModal = forwardRef<DoctorReportModalRef, Props>(({ patientName: _patientName, studyId }, ref) => {
   const [findings, setFindings] = useState('');
   const [impression, setImpression] = useState('');
   const [loading, setLoading] = useState(true);

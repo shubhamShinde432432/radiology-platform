@@ -9,7 +9,7 @@ import {
   listCentres,
   type DiagnosticCentre,
 } from "../api/centres";
-import { ApiError, getStoredUser, apiRequest } from "../api/client";
+import { ApiError, getStoredUser } from "../api/client";
 import type { AuthUser } from "../api/auth";
 import { Eye, UploadCloud, FileText, X, Printer } from "lucide-react";
 import PatientHistoryModal from "../components/PatientHistoryModal";
@@ -23,7 +23,6 @@ export default function PatientsPage() {
 
   const [patients, setPatients] = useState<Patient[]>([]);
   const [centres, setCentres] = useState<DiagnosticCentre[]>([]);
-  const [radiologists, setRadiologists] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -59,14 +58,6 @@ export default function PatientsPage() {
           setCentres(await listCentres());
         } catch { /* ignore */ }
       }
-      
-      try {
-        const rads = await apiRequest<any[]>("/api/radiologists");
-        setRadiologists(rads);
-      } catch (err) {
-        console.error("Failed to load radiologists", err);
-      }
-
     } catch (e: any) {
       const msg = e instanceof ApiError 
         ? (typeof e.detail === 'string' ? e.detail : JSON.stringify(e.detail)) 

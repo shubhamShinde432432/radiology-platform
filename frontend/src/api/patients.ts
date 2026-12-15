@@ -10,8 +10,8 @@ export interface Patient {
   phone: string | null;
   referring_doctor: string | null;
   history?: string | null;
-  created_at?: string; 
-  study_instance_uid?: string | null; 
+  created_at?: string;
+  study_instance_uid?: string | null;
   file_url?: string | null;
   file_type?: string | null;
   status?: string;
@@ -30,6 +30,24 @@ export interface PatientCreate {
   history?: string | null;
 }
 
+export interface PatientWithStudyCreate extends PatientCreate {
+  accession_number?: string;
+  body_part?: string | null;
+  priority?: string | null;
+  modality?: string | null;
+}
+
+export interface PatientWithStudyResponse {
+  patient: Patient;
+  study: {
+    id: number;
+    patient_id: number;
+    accession_number?: string | null;
+    study_instance_uid?: string | null;
+    [key: string]: any;
+  };
+}
+
 // ADDED CACHE BUSTER HERE
 export async function listPatients(): Promise<Patient[]> {
   return apiRequest<Patient[]>(`/api/patients?t=${new Date().getTime()}`);
@@ -37,6 +55,15 @@ export async function listPatients(): Promise<Patient[]> {
 
 export async function createPatient(payload: PatientCreate): Promise<Patient> {
   return apiRequest<Patient>("/api/patients", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export async function createPatientWithStudy(
+  payload: PatientWithStudyCreate
+): Promise<PatientWithStudyResponse> {
+  return apiRequest<PatientWithStudyResponse>("/api/patients", {
     method: "POST",
     body: payload,
   });

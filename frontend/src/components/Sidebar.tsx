@@ -1,7 +1,6 @@
 ﻿import { 
   LayoutDashboard, 
   Users, 
-  FileText, 
   CreditCard, 
   Activity, 
   UserCog, 
@@ -19,7 +18,7 @@ interface SidebarProps {
   onClose: () => void;
 }
 
-export default function Sidebar({ user, current, onNavigate, isOpen, onClose }: SidebarProps) {
+export default function Sidebar({ user, current, onNavigate, isOpen, onClose: _onClose }: SidebarProps) {
   const role = user?.role?.toUpperCase();
   const isAdmin = role === "ADMIN";
   const isRadiologist = role === "RADIOLOGIST";

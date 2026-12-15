@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { apiRequest, getStoredUser } from "../api/client";
-import type { AuthUser } from "../api/auth";
+import { apiRequest } from "../api/client";
 import { AlertTriangle, Send } from "lucide-react";
 
 interface EmergencyMessage {
@@ -13,7 +12,6 @@ interface EmergencyMessage {
 }
 
 export default function EmergencyPage() {
-  const me = getStoredUser() as AuthUser | null;
   const [messages, setMessages] = useState<EmergencyMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [title, setTitle] = useState("");
