@@ -1,7 +1,7 @@
 """
 Radiology Platform - Backend Entry Point
 """
-
+from app.database import engine, get_db, Base
 import os
 import shutil
 import datetime
@@ -28,6 +28,7 @@ from app.routers import reports as reports_router
 from app.routers import emergency as emergency_router
 
 app = FastAPI(title="Radiology Platform API", version="0.1.0")
+Base.metadata.create_all(bind=engine)
 
 
 @app.exception_handler(Exception)
