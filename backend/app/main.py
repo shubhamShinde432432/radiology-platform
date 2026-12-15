@@ -230,10 +230,11 @@ if os.path.isdir(frontend_dist):
             return FileResponse(candidate)
         return FileResponse(os.path.join(frontend_dist, "index.html"))
 @app.post("/api/seed-admin")
+@app.post("/api/seed-admin")
 def seed_admin():
     from app.database import SessionLocal
     from app.models import User
-    from app.security import get_password_hash  # adjust if your hash function is named differently
+    from app.security import hash_password
 
     db = SessionLocal()
     try:
@@ -242,7 +243,7 @@ def seed_admin():
             return {"message": "Admin already exists"}
         user = User(
             username="Sachin@2008",
-            password_hash=get_password_hash("Sachin@2008"),
+            password_hash=hash_password("Sachin@2008"),
             role="ADMIN",
             full_name="Sachin Admin",
             active=True
@@ -251,4 +252,4 @@ def seed_admin():
         db.commit()
         return {"message": "Admin created successfully"}
     finally:
-        db.close()    
+        db.close()
