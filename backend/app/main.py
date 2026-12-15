@@ -11,10 +11,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
 
 from app.database import engine, get_db
-from app.models import Patient, User, Study, Report, DiagnosticCentre, Radiologist
+from app.models import Patient, User, Study, DiagnosticCentre, Radiologist
 from app.deps import get_current_user
 
 from app.routers import auth as auth_router
@@ -26,16 +25,14 @@ from app.routers import studies as studies_router
 from app.routers import dicom as dicom_router
 from app.routers import worklist as worklist_router
 from app.routers import reports as reports_router
-from app.routers import invoices as invoices_router
-from app.routers import dashboard as dashboard_router
 from app.routers import emergency as emergency_router
 
 app = FastAPI(title="Radiology Platform API", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], 
-    allow_credentials=False, 
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -46,9 +43,23 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
+
+# -------------------------------------------------------------------
+# ROOT + HEALTH
+# -------------------------------------------------------------------
+@app.get("/")
+def root():
+    return {
+        "message": "Radiology Platform API is running",
+        "docs": "/docs",
+        "health": "/api/health"
+    }
+
+
 @app.get("/api/health")
 def health_check():
     return {"status": "ok"}
+
 
 @app.get("/api/db-check")
 def db_check():
@@ -59,6 +70,7 @@ def db_check():
     except Exception as e:
         return {"database": "error", "message": str(e)}
 
+
 # -------------------------------------------------------------------
 # BILLING STATS ENDPOINT (MONTHLY RESET, STAT REMOVED)
 # -------------------------------------------------------------------
@@ -68,7 +80,6 @@ def get_billing_stats(db: Session = Depends(get_db)):
         now = datetime.datetime.utcnow()
         month_start = datetime.datetime(now.year, now.month, 1)
 
-        # Patients by centre (this month)
         centres = db.query(DiagnosticCentre).all()
         centre_stats = []
         for c in centres:
@@ -78,7 +89,6 @@ def get_billing_stats(db: Session = Depends(get_db)):
             ).count()
             centre_stats.append({"name": c.name, "patient_count": count})
 
-        # Doctors (this month)
         radiologists = db.query(Radiologist).all()
         doctor_stats = []
         for r in radiologists:
@@ -96,7 +106,6 @@ def get_billing_stats(db: Session = Depends(get_db)):
                 "patient_count": patient_count
             })
 
-        # Urgent vs Routine (this month) - STAT removed
         urgent_count = db.query(Study).filter(
             Study.priority == "URGENT",
             Study.created_at >= month_start
@@ -118,6 +127,10 @@ def get_billing_stats(db: Session = Depends(get_db)):
         print(f"BILLING STATS ERROR: {e}")
         return {"error": str(e)}
 
+
+# -------------------------------------------------------------------
+# DICOM UPLOAD (fixed deployed URL)
+# -------------------------------------------------------------------
 @app.post("/api/patients/{patient_id}/dicom")
 async def upload_dicom_file(
     patient_id: int,
@@ -128,22 +141,25 @@ async def upload_dicom_file(
     patient = db.query(Patient).filter(Patient.id == patient_id).first()
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
-        
+
     safe_filename = f"patient_{patient_id}_{file.filename}"
     file_path = os.path.join(UPLOAD_DIR, safe_filename)
-    
+
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
     is_dicom = file.filename.lower().endswith(".dcm") or file.filename.lower().endswith(".zip")
     file_type = "dicom" if is_dicom else "image"
-    file_url = f"http://127.0.0.1:8000/uploads/{safe_filename}"
+
+    # Build absolute URL from incoming request origin instead of hardcoded localhost
+    base_url = str(request.base_url).rstrip("/")
+    file_url = f"{base_url}/uploads/{safe_filename}"
 
     patient.file_url = file_url
     patient.file_type = file_type
-    
+
     fake_uid = f"1.2.840.113619.2.55.3.{patient_id}{int(datetime.datetime.now().timestamp())}"
-    
+
     existing_study = db.query(Study).filter(Study.patient_id == patient.id).first()
     if existing_study:
         existing_study.study_instance_uid = fake_uid
@@ -158,13 +174,17 @@ async def upload_dicom_file(
         )
         db.add(new_study)
     db.commit()
-    
+
     return {
         "study_instance_uid": fake_uid,
         "file_url": file_url,
         "file_type": file_type
     }
 
+
+# -------------------------------------------------------------------
+# ROUTERS
+# -------------------------------------------------------------------
 app.include_router(auth_router.router)
 app.include_router(dc_router.router)
 app.include_router(rad_router.router)
@@ -174,15 +194,19 @@ app.include_router(studies_router.router)
 app.include_router(dicom_router.router)
 app.include_router(worklist_router.router)
 app.include_router(reports_router.router)
-app.include_router(invoices_router.router)
-app.include_router(dashboard_router.router)
 app.include_router(emergency_router.router)
 
-frontend_dist = os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist")
+# NOTE: invoices + dashboard routers intentionally not mounted (removed per Diagnostic Centre update)
+
+# -------------------------------------------------------------------
+# FRONTEND SPA SERVING (safe path check)
+# -------------------------------------------------------------------
+frontend_dist = os.path.abspath(os.path.join(BASE_DIR, "..", "frontend", "dist"))
 if os.path.isdir(frontend_dist):
     assets_dir = os.path.join(frontend_dist, "assets")
     if os.path.isdir(assets_dir):
         app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
     @app.get("/{full_path:path}")
     async def serve_spa(full_path: str):
         candidate = os.path.join(frontend_dist, full_path)
