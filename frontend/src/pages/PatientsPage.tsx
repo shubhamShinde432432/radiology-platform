@@ -227,7 +227,6 @@ export default function PatientsPage() {
                 </select>
               </div>
               
-              {/* BODY PART DROPDOWN FOR ALL ROLES */}
               <div className="field" style={{ flex: 1 }}>
                 <label className="label">Body Part</label>
                 <select className="select" value={bodyPart} onChange={(e) => setBodyPart(e.target.value)}>
@@ -400,7 +399,7 @@ export default function PatientsPage() {
                             if (p.file_type === "image" && p.file_url) {
                               setImagePreview({ url: p.file_url, name: p.name });
                             } else {
-                              window.open(`http://localhost:3000/viewer?StudyInstanceUIDs=${p.study_instance_uid}`, '_blank');
+                              window.open(`https://radiology-ohif-jie6hohvx-unknown-268f.vercel.app/viewer?StudyInstanceUIDs=${p.study_instance_uid}`, '_blank');
                             }
                           }}
                         >
