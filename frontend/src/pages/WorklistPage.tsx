@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState, useRef } from "react";
 import { listStudies, type Study } from "../api/studies";
 import { listPatients, type Patient } from "../api/patients";
+import { apiRequest, getToken, API_BASE_URL } from "../api/client";
 import { Eye, UploadCloud, X, FileText } from "lucide-react";
 import DoctorReportModal, { type DoctorReportModalRef } from "../components/DoctorReportModal";
 import PrintReport from "../components/PrintReport";
