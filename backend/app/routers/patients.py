@@ -20,6 +20,8 @@ class PatientCreate(BaseModel):
     referring_doctor: str | None = Field(default=None, max_length=150)
     diagnostic_centre_id: Optional[int] = None
     history: Optional[str] = None
+    body_part: Optional[str] = Field(default=None, max_length=60)
+    priority: Optional[str] = Field(default="ROUTINE", max_length=20)
 
 class PatientResponse(BaseModel):
     id: int
@@ -31,6 +33,8 @@ class PatientResponse(BaseModel):
     phone: str | None = None
     referring_doctor: str | None = None
     history: Optional[str] = None
+    body_part: Optional[str] = None
+    priority: Optional[str] = None
     created_at: Optional[datetime] = None
     study_instance_uid: Optional[str] = None
     file_url: Optional[str] = None
@@ -54,8 +58,8 @@ def list_patients(
     db: Session = Depends(get_db),
     user: User = Depends(require_role("ADMIN", "DIAGNOSTIC_CENTRE", "RADIOLOGIST")),
 ):
-    db.expire_all() 
-    
+    db.expire_all()
+
     q = db.query(Patient)
 
     if _is_admin(user):
@@ -71,17 +75,18 @@ def list_patients(
 
     result = []
     for p in rows:
-        db.refresh(p) 
+        db.refresh(p)
         p_dict = PatientResponse.model_validate(p).model_dump()
         latest_study = db.query(Study).filter(Study.patient_id == p.id).order_by(Study.id.desc()).first()
-        if latest_study and latest_study.study_instance_uid:
-            p_dict["study_instance_uid"] = latest_study.study_instance_uid
+        if latest_study:
+            if latest_study.study_instance_uid:
+                p_dict["study_instance_uid"] = latest_study.study_instance_uid
+            # Fallback: if patient has no body_part, use study's
+            if not p_dict.get("body_part") and latest_study.body_part:
+                p_dict["body_part"] = latest_study.body_part
         result.append(p_dict)
     return result
 
-# ---------------------------------------------------------------------
-# POST /api/patients
-# ---------------------------------------------------------------------
 @router.post("", response_model=PatientResponse, status_code=status.HTTP_201_CREATED)
 def create_patient(
     payload: PatientCreate,
@@ -118,15 +123,14 @@ def create_patient(
         phone=payload.phone,
         referring_doctor=payload.referring_doctor,
         history=payload.history,
+        body_part=payload.body_part,
+        priority=(payload.priority or "ROUTINE").upper(),
     )
     db.add(patient)
     db.commit()
     db.refresh(patient)
     return patient
 
-# ---------------------------------------------------------------------
-# GET /api/patients/{patient_id}
-# ---------------------------------------------------------------------
 @router.get("/{patient_id}", response_model=PatientResponse)
 def get_patient(
     patient_id: int,
@@ -211,6 +215,8 @@ def create_patient_with_study(
             phone=payload.phone,
             referring_doctor=payload.referring_doctor,
             history=payload.history,
+            body_part=payload.body_part,
+            priority=priority,
         )
         db.add(patient)
         db.flush()

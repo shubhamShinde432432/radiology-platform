@@ -69,10 +69,10 @@ class Patient(Base):
     history = Column(Text, nullable=True)
     file_url = Column(String(255), nullable=True)
     file_type = Column(String(20), nullable=True)
-    
     status = Column(String(30), default="SENT", nullable=False)
     priority = Column(String(20), default="ROUTINE", nullable=False)
-    
+    body_part = Column(String(60), nullable=True)  # ADDED
+
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     diagnostic_centre = relationship("DiagnosticCentre", back_populates="patients")
     studies = relationship("Study", back_populates="patient")
