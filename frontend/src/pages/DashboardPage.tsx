@@ -13,7 +13,7 @@ interface DashboardData {
   paid_invoices: number;
   active_radiologists: number;
   active_diagnostic_centres: number;
-  recent_studies: any[];
+  recent_studies?: any[];
 }
 
 export default function DashboardPage() {
@@ -51,6 +51,8 @@ export default function DashboardPage() {
     );
   }
 
+  const recentStudies = Array.isArray(data.recent_studies) ? data.recent_studies : [];
+
   return (
     <div className="page" style={{ padding: 20 }}>
       <div className="row" style={{ justifyContent: "space-between", marginBottom: 20 }}>
@@ -58,36 +60,32 @@ export default function DashboardPage() {
           <h2 className="page-title">Dashboard</h2>
           <p className="page-subtitle">Platform overview</p>
         </div>
-        <button className="btn btn-ghost" onClick={loadData}>
-          Refresh
-        </button>
+        <button className="btn btn-ghost" onClick={loadData}>Refresh</button>
       </div>
 
-      {/* STAT CARDS GRID */}
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', 
-        gap: 16, 
-        marginBottom: 24 
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+        gap: 16,
+        marginBottom: 24
       }}>
-        <StatCard title="Total Patients" value={data.total_patients} />
-        <StatCard title="Total Studies" value={data.total_studies} />
-        <StatCard title="Pending Studies" value={data.pending_studies} />
-        <StatCard title="Assigned Studies" value={data.assigned_studies} />
-        <StatCard title="Reporting" value={data.reporting} />
-        <StatCard title="Finalized Reports" value={data.finalized_reports} />
-        <StatCard title="Delivered Reports" value={data.delivered_reports} />
-        <StatCard title="Pending Invoices" value={data.pending_invoices} />
-        <StatCard title="Paid Invoices" value={data.paid_invoices} />
-        <StatCard title="Active Radiologists" value={data.active_radiologists} />
-        <StatCard title="Active Diagnostic Centres" value={data.active_diagnostic_centres} />
+        <StatCard title="Total Patients" value={data.total_patients ?? 0} />
+        <StatCard title="Total Studies" value={data.total_studies ?? 0} />
+        <StatCard title="Pending Studies" value={data.pending_studies ?? 0} />
+        <StatCard title="Assigned Studies" value={data.assigned_studies ?? 0} />
+        <StatCard title="Reporting" value={data.reporting ?? 0} />
+        <StatCard title="Finalized Reports" value={data.finalized_reports ?? 0} />
+        <StatCard title="Delivered Reports" value={data.delivered_reports ?? 0} />
+        <StatCard title="Pending Invoices" value={data.pending_invoices ?? 0} />
+        <StatCard title="Paid Invoices" value={data.paid_invoices ?? 0} />
+        <StatCard title="Active Radiologists" value={data.active_radiologists ?? 0} />
+        <StatCard title="Active Diagnostic Centres" value={data.active_diagnostic_centres ?? 0} />
       </div>
 
-      {/* RECENT STUDIES TABLE */}
       <div className="card">
         <div className="card-header">Recent Studies</div>
         <div className="card-body" style={{ padding: 0 }}>
-          {data.recent_studies.length === 0 ? (
+          {recentStudies.length === 0 ? (
             <div style={{ padding: 16 }} className="text-muted">No studies yet.</div>
           ) : (
             <table className="table" style={{ width: '100%', fontSize: '13px' }}>
@@ -102,22 +100,22 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.recent_studies.map((s) => (
+                {recentStudies.map((s: any) => (
                   <tr key={s.id}>
                     <td>{s.id}</td>
-                    <td>{s.accession_number}</td>
-                    <td>{s.patient_name}</td>
-                    <td>{s.modality}</td>
+                    <td>{s.accession_number || "-"}</td>
+                    <td>{s.patient_name || "-"}</td>
+                    <td>{s.modality || "-"}</td>
                     <td>
                       <span style={{
                         padding: '2px 8px', borderRadius: 12, fontSize: 11, fontWeight: 'bold',
                         backgroundColor: s.status === 'PENDING' ? '#fef3c7' : '#d1fae5',
                         color: s.status === 'PENDING' ? '#b45309' : '#065f46'
                       }}>
-                        {s.status}
+                        {s.status || "PENDING"}
                       </span>
                     </td>
-                    <td>{s.radiologist_name}</td>
+                    <td>{s.radiologist_name || "-"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -129,7 +127,6 @@ export default function DashboardPage() {
   );
 }
 
-// Reusable Card Component
 function StatCard({ title, value }: { title: string; value: number }) {
   return (
     <div className="card" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: 8 }}>

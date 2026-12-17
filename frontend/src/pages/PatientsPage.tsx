@@ -261,6 +261,11 @@ export default function PatientsPage() {
                   <option value="Knee AP/LAT">Knee AP/LAT</option>
                   <option value="Tibia-Fibula AP/LAT">Tibia-Fibula AP/LAT</option>
                   <option value="Ankle AP/LAT">Ankle AP/LAT</option>
+                  <option value="Ankle AP/LAT">Both knee AP</option>
+                  <option value="Ankle AP/LAT">Both calcanium AP</option>
+                  <option value="Ankle AP/LAT">Both knee AP/LAT</option>
+                  <option value="Ankle AP/LAT">Calcanium AP/LAT</option>
+                  <option value="Ankle AP/LAT">Nose AP/LAT</option>
                   <option value="Foot AP/LAT">Foot AP/LAT</option>
                   <option value="Foot AP/Oblique">Foot AP/Oblique</option>
                   <option value="KUB">KUB</option>

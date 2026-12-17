@@ -60,57 +60,107 @@ def db_check():
         return {"database": "error", "message": str(e)}
 
 # -------------------------------------------------------------------
-# BILLING STATS ENDPOINT (MONTHLY RESET, STAT REMOVED)
+# BILLING STATS ENDPOINT (MONTHLY BREAKDOWN, URGENT vs ROUTINE)
 # -------------------------------------------------------------------
 @app.get("/api/billing-stats")
 def get_billing_stats(db: Session = Depends(get_db)):
     try:
-        now = datetime.datetime.utcnow()
-        month_start = datetime.datetime(now.year, now.month, 1)
+        from collections import defaultdict
+        from sqlalchemy import extract
 
-        centres = db.query(DiagnosticCentre).all()
-        centre_stats = []
-        for c in centres:
-            count = db.query(Patient).filter(
-                Patient.diagnostic_centre_id == c.id,
-                Patient.created_at >= month_start
-            ).count()
-            centre_stats.append({"name": c.name, "patient_count": count})
+        # Patients grouped by month + centre + priority
+        patient_rows = db.query(
+            Patient.diagnostic_centre_id,
+            Patient.priority,
+            extract('year', Patient.created_at).label('year'),
+            extract('month', Patient.created_at).label('month'),
+        ).all()
 
-        radiologists = db.query(Radiologist).all()
-        doctor_stats = []
-        for r in radiologists:
-            study_count = db.query(Study).filter(
-                Study.radiologist_id == r.id,
-                Study.created_at >= month_start
-            ).count()
-            patient_count = db.query(Study.patient_id).filter(
-                Study.radiologist_id == r.id,
-                Study.created_at >= month_start
-            ).distinct().count()
-            doctor_stats.append({
-                "name": r.name,
-                "study_count": study_count,
-                "patient_count": patient_count
+        centre_month = defaultdict(lambda: {"urgent": 0, "routine": 0, "total": 0})
+        for row in patient_rows:
+            key = (f"{int(row.year)}-{int(row.month):02d}", row.diagnostic_centre_id)
+            pr = (row.priority or "ROUTINE").upper()
+            centre_month[key]["total"] += 1
+            if pr in ("URGENT", "STAT"):
+                centre_month[key]["urgent"] += 1
+            else:
+                centre_month[key]["routine"] += 1
+
+        # Studies grouped by month + doctor + priority
+        study_rows = db.query(
+            Study.radiologist_id,
+            Study.priority,
+            extract('year', Study.created_at).label('year'),
+            extract('month', Study.created_at).label('month'),
+        ).all()
+
+        doctor_month = defaultdict(lambda: {
+            "urgent": 0, "routine": 0, "total_studies": 0, "patient_ids": set()
+        })
+        for row in study_rows:
+            key = (f"{int(row.year)}-{int(row.month):02d}", row.radiologist_id)
+            pr = (row.priority or "ROUTINE").upper()
+            doctor_month[key]["total_studies"] += 1
+            if pr in ("URGENT", "STAT"):
+                doctor_month[key]["urgent"] += 1
+            else:
+                doctor_month[key]["routine"] += 1
+
+        # Unique patient count per doctor per month
+        study_patient_rows = db.query(
+            Study.radiologist_id,
+            Study.patient_id,
+            extract('year', Study.created_at).label('year'),
+            extract('month', Study.created_at).label('month'),
+        ).all()
+        for row in study_patient_rows:
+            key = (f"{int(row.year)}-{int(row.month):02d}", row.radiologist_id)
+            doctor_month[key]["patient_ids"].add(row.patient_id)
+
+        centre_names = {c.id: c.name for c in db.query(DiagnosticCentre).all()}
+        doctor_names = {r.id: r.name for r in db.query(Radiologist).all()}
+
+        all_months = sorted(
+            {k[0] for k in centre_month.keys()} |
+            {k[0] for k in doctor_month.keys()},
+            reverse=True
+        )
+
+        months = []
+        for m in all_months:
+            centre_list = []
+            for (ym, cid), stats in centre_month.items():
+                if ym == m:
+                    centre_list.append({
+                        "centre_id": cid,
+                        "name": centre_names.get(cid, f"#{cid}"),
+                        "patient_count": stats["total"],
+                        "urgent": stats["urgent"],
+                        "routine": stats["routine"],
+                    })
+
+            doctor_list = []
+            for (ym, did), stats in doctor_month.items():
+                if ym == m and did is not None:
+                    doctor_list.append({
+                        "doctor_id": did,
+                        "name": doctor_names.get(did, f"#{did}"),
+                        "study_count": stats["total_studies"],
+                        "patient_count": len(stats["patient_ids"]),
+                        "urgent": stats["urgent"],
+                        "routine": stats["routine"],
+                    })
+
+            centre_list.sort(key=lambda x: x["name"])
+            doctor_list.sort(key=lambda x: x["name"])
+
+            months.append({
+                "month": m,
+                "centres": centre_list,
+                "doctors": doctor_list,
             })
 
-        urgent_count = db.query(Study).filter(
-            Study.priority == "URGENT",
-            Study.created_at >= month_start
-        ).count()
-        routine_count = db.query(Study).filter(
-            Study.priority == "ROUTINE",
-            Study.created_at >= month_start
-        ).count()
-
-        return {
-            "centres": centre_stats,
-            "doctors": doctor_stats,
-            "priority": {
-                "urgent": urgent_count,
-                "routine": routine_count
-            }
-        }
+        return {"months": months}
     except Exception as e:
         print(f"BILLING STATS ERROR: {e}")
         return {"error": str(e)}
@@ -144,7 +194,6 @@ async def upload_dicom_file(
     existing_study = db.query(Study).filter(Study.patient_id == patient.id).first()
     if existing_study:
         existing_study.study_instance_uid = fake_uid
-        # Propagate body_part from patient if study doesn't have one
         if not existing_study.body_part and patient.body_part:
             existing_study.body_part = patient.body_part
     else:
