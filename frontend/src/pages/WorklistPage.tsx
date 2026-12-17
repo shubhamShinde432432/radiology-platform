@@ -1,14 +1,11 @@
 ﻿import { useEffect, useState, useRef } from "react";
 import { listStudies, type Study } from "../api/studies";
 import { listPatients, type Patient } from "../api/patients";
-import { getStoredUser, apiRequest, getToken, API_BASE_URL } from "../api/client";
-import type { AuthUser } from "../api/auth";
 import { Eye, UploadCloud, X, FileText } from "lucide-react";
 import DoctorReportModal, { type DoctorReportModalRef } from "../components/DoctorReportModal";
 import PrintReport from "../components/PrintReport";
 
 export default function WorklistPage() {
-  const me = getStoredUser() as AuthUser | null;
   const [studies, setStudies] = useState<Study[]>([]);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [reports, setReports] = useState<any[]>([]);
