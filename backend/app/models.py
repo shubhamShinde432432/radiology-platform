@@ -55,6 +55,8 @@ class User(Base):
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     radiologist = relationship("Radiologist", back_populates="users")
     diagnostic_centre = relationship("DiagnosticCentre", back_populates="users")
+    reset_token = Column(String(100), nullable=True)
+    reset_token_expires = Column(DateTime, nullable=True)
 
 class Patient(Base):
     __tablename__ = "patients"

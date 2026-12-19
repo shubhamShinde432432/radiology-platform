@@ -110,6 +110,19 @@ export default function LoginPage({ onLoggedIn }: LoginPageProps) {
         >
           Authorized personnel only.
         </div>
+
+        <div style={{ textAlign: "center", marginTop: 8 }}>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            style={{ fontSize: 13 }}
+            onClick={() => {
+              window.location.href = "/forgot-password";
+            }}
+          >
+            Forgot password?
+          </button>
+        </div>
       </div>
     </div>
   );

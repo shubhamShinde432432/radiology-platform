@@ -211,17 +211,24 @@ def update_report(
     report_id: int,
     payload: ReportUpdate,
     db: Session = Depends(get_db),
-    user: User = Depends(require_role("RADIOLOGIST")),
+    user: User = Depends(require_role("RADIOLOGIST", "ADMIN")),
 ):
     report = db.query(Report).filter(Report.id == report_id).first()
     if report is None:
         raise HTTPException(status_code=404, detail="Report not found.")
 
     study = _load_study_or_404(db, report.study_id)
-    _assert_radiologist_owns_study(user, study)
 
-    if report.status != "DRAFT":
-        raise HTTPException(status_code=400, detail="Only draft reports can be edited.")
+    # Radiologist must own the study; Admin can edit any
+    if user.role.upper() == "RADIOLOGIST":
+        _assert_radiologist_owns_study(user, study)
+
+    # Allow editing DRAFT and FINAL (Admin can update after Doctor sends)
+    if report.status not in ("DRAFT", "FINAL"):
+        raise HTTPException(
+            status_code=400,
+            detail="Only draft or final reports can be edited.",
+        )
 
     if payload.findings is not None:
         report.findings = payload.findings

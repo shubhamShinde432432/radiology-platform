@@ -29,6 +29,8 @@ from app.routers import reports as reports_router
 from app.routers import invoices as invoices_router
 from app.routers import dashboard as dashboard_router
 from app.routers import emergency as emergency_router
+from app.routers import password_reset as password_reset_router
+from app.routers import consents as consents_router
 
 app = FastAPI(title="Radiology Platform API", version="0.1.0")
 
@@ -68,7 +70,6 @@ def get_billing_stats(db: Session = Depends(get_db)):
         from collections import defaultdict
         from sqlalchemy import extract
 
-        # Patients grouped by month + centre + priority
         patient_rows = db.query(
             Patient.diagnostic_centre_id,
             Patient.priority,
@@ -86,7 +87,6 @@ def get_billing_stats(db: Session = Depends(get_db)):
             else:
                 centre_month[key]["routine"] += 1
 
-        # Studies grouped by month + doctor + priority
         study_rows = db.query(
             Study.radiologist_id,
             Study.priority,
@@ -106,7 +106,6 @@ def get_billing_stats(db: Session = Depends(get_db)):
             else:
                 doctor_month[key]["routine"] += 1
 
-        # Unique patient count per doctor per month
         study_patient_rows = db.query(
             Study.radiologist_id,
             Study.patient_id,
@@ -215,6 +214,9 @@ async def upload_dicom_file(
         "file_type": file_type
     }
 
+# -------------------------------------------------------------------
+# Routers — all include_router calls AFTER app is created
+# -------------------------------------------------------------------
 app.include_router(auth_router.router)
 app.include_router(dc_router.router)
 app.include_router(rad_router.router)
@@ -227,6 +229,8 @@ app.include_router(reports_router.router)
 app.include_router(invoices_router.router)
 app.include_router(dashboard_router.router)
 app.include_router(emergency_router.router)
+app.include_router(password_reset_router.router)
+app.include_router(consents_router.router)
 
 frontend_dist = os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist")
 if os.path.isdir(frontend_dist):
