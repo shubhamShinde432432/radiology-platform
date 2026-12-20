@@ -14,7 +14,7 @@ export default function PrintReport({ patientId, onClose }: PrintReportProps) {
   useEffect(() => {
     if (!patientId) return;
     const token = getToken();
-    
+
     fetch(`${API_BASE_URL}/api/reports?t=${new Date().getTime()}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {}
     })
@@ -54,11 +54,11 @@ export default function PrintReport({ patientId, onClose }: PrintReportProps) {
 
       {/* A4 PAPER START */}
       <div style={{
-        maxWidth: '800px', margin: '0 auto', backgroundColor: 'white', 
+        maxWidth: '800px', margin: '0 auto', backgroundColor: 'white',
         padding: '40px 50px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
         fontFamily: 'Arial, sans-serif', color: '#000', minHeight: '1050px'
       }}>
-        
+
         {/* LARGE BLANK HEADER SPACE */}
         <div style={{ height: '150px' }}></div>
 
@@ -66,20 +66,22 @@ export default function PrintReport({ patientId, onClose }: PrintReportProps) {
         <table style={{ width: '100%', fontSize: '13px', marginBottom: '20px', borderCollapse: 'collapse' }}>
           <tbody>
             <tr>
-              <td style={{ padding: '4px 0', width: '15%' }}><strong>Patient Name :</strong></td>
-              <td style={{ padding: '4px 0', width: '35%' }}>{report.patient_name || "-"}</td>
-              <td style={{ padding: '4px 0', width: '15%' }}><strong>Patient ID :</strong></td>
-              <td style={{ padding: '4px 0', width: '35%' }}>{report.patient_mrn || "-"}</td>
+              <td style={{ padding: '4px 0', width: '18%' }}><strong>Patient Name :</strong></td>
+              <td style={{ padding: '4px 0', width: '32%' }}>{report.patient_name || "-"}</td>
+              <td style={{ padding: '4px 0', width: '18%' }}><strong>Patient ID :</strong></td>
+              <td style={{ padding: '4px 0', width: '32%' }}>{report.patient_mrn || "-"}</td>
             </tr>
             <tr>
               <td style={{ padding: '4px 0' }}><strong>Age / Gender :</strong></td>
-              <td style={{ padding: '4px 0' }}>{report.patient_age || "-"} / {report.patient_gender || "-"}</td>
+              <td style={{ padding: '4px 0' }}>{report.patient_age ?? "-"} / {report.patient_gender || "-"}</td>
               <td style={{ padding: '4px 0' }}><strong>Date :</strong></td>
               <td style={{ padding: '4px 0' }}>{formatDate(report.finalized_at || report.created_at)}</td>
             </tr>
             <tr>
               <td style={{ padding: '4px 0' }}><strong>Refd By :</strong></td>
-              <td colSpan={3} style={{ padding: '4px 0' }}>{report.patient_referring_doctor || "-"}</td>
+              <td style={{ padding: '4px 0' }}>{report.patient_referring_doctor || "-"}</td>
+              <td style={{ padding: '4px 0' }}><strong>Modality :</strong></td>
+              <td style={{ padding: '4px 0' }}>{report.modality || "-"}</td>
             </tr>
             <tr>
               <td style={{ padding: '4px 0' }}><strong>Study :</strong></td>
@@ -107,10 +109,10 @@ export default function PrintReport({ patientId, onClose }: PrintReportProps) {
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '50px' }}>
           <div style={{ textAlign: 'center' }}>
             {report.radiologist_signature && (
-              <img 
-                src={report.radiologist_signature} 
-                alt="Signature" 
-                style={{ height: '60px', objectFit: 'contain', marginBottom: '5px' }} 
+              <img
+                src={report.radiologist_signature}
+                alt="Signature"
+                style={{ height: '60px', objectFit: 'contain', marginBottom: '5px' }}
               />
             )}
             <hr style={{ borderTop: '1px solid #000', margin: '5px 0' }} />
@@ -129,7 +131,7 @@ export default function PrintReport({ patientId, onClose }: PrintReportProps) {
         </div>
 
       </div>
-      
+
       <style>{`
         @media print {
           body * { visibility: hidden; }
