@@ -150,3 +150,13 @@ class EmergencyMessage(Base):
     created_by_role = Column(String(50), nullable=False)
     created_by_name = Column(String(150), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+class Consent(Base):
+    __tablename__ = "consents"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    centre_name = Column(String(200), nullable=True)
+    authorized_person = Column(String(150), nullable=True)
+    designation = Column(String(100), nullable=True)
+    mobile = Column(String(30), nullable=True)
+    agreed_at = Column(DateTime, default=datetime.utcnow, nullable=False)
