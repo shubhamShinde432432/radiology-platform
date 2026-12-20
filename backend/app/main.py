@@ -226,7 +226,8 @@ async def upload_dicom_file(
 
     is_dicom = file.filename.lower().endswith(".dcm") or file.filename.lower().endswith(".zip")
     file_type = "dicom" if is_dicom else "image"
-    file_url = f"http://127.0.0.1:8000/uploads/{safe_filename}"
+    # Build a relative URL that the browser resolves against the API base
+    file_url = f"/uploads/{safe_filename}"
 
     patient.file_url = file_url
     patient.file_type = file_type
