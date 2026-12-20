@@ -13,8 +13,11 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
-from app.database import engine, get_db
-from app.models import Patient, User, Study, Report, DiagnosticCentre, Radiologist
+from app.database import engine, get_db, Base
+from app.models import (
+    Patient, User, Study, Report, DiagnosticCentre,
+    Radiologist, Consent, Invoice, AuditLog, EmergencyMessage,
+)
 from app.deps import get_current_user
 
 from app.routers import auth as auth_router
@@ -33,11 +36,25 @@ from app.routers import password_reset as password_reset_router
 from app.routers import consents as consents_router
 
 app = FastAPI(title="Radiology Platform API", version="0.1.0")
+@app.on_event("startup")
+def init_tables():
+    Base.metadata.create_all(bind=engine)
+
+# -------------------------------------------------------------------
+# CORS — must be added BEFORE routers and before any middleware that
+# can short-circuit. Explicit origins + allow_credentials=True safe.
+# -------------------------------------------------------------------
+ALLOWED_ORIGINS = [
+    "https://radiology-platform-logo.vercel.app",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "*",
+]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -48,9 +65,11 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
+
 @app.get("/api/health")
 def health_check():
     return {"status": "ok"}
+
 
 @app.get("/api/db-check")
 def db_check():
@@ -60,6 +79,7 @@ def db_check():
         return {"database": "ok", "result": result}
     except Exception as e:
         return {"database": "error", "message": str(e)}
+
 
 # -------------------------------------------------------------------
 # BILLING STATS ENDPOINT (MONTHLY BREAKDOWN, URGENT vs ROUTINE)
@@ -164,6 +184,7 @@ def get_billing_stats(db: Session = Depends(get_db)):
         print(f"BILLING STATS ERROR: {e}")
         return {"error": str(e)}
 
+
 @app.post("/api/patients/{patient_id}/dicom")
 async def upload_dicom_file(
     patient_id: int,
@@ -214,6 +235,7 @@ async def upload_dicom_file(
         "file_type": file_type
     }
 
+
 # -------------------------------------------------------------------
 # Routers — all include_router calls AFTER app is created
 # -------------------------------------------------------------------
@@ -237,6 +259,7 @@ if os.path.isdir(frontend_dist):
     assets_dir = os.path.join(frontend_dist, "assets")
     if os.path.isdir(assets_dir):
         app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
     @app.get("/{full_path:path}")
     async def serve_spa(full_path: str):
         candidate = os.path.join(frontend_dist, full_path)
