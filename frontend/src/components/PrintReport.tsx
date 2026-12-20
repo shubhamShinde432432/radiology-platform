@@ -31,6 +31,12 @@ export default function PrintReport({ patientId, onClose }: PrintReportProps) {
   if (loading) return <div style={{ padding: 50 }}>Generating Report...</div>;
   if (!report) return <div style={{ padding: 50 }}>No report found for this patient.</div>;
 
+  const imgUrl = (url?: string | null) => {
+    if (!url) return "";
+    const cleaned = url.replace(/^https?:\/\/(127\.0\.0\.1|localhost):\d+/, "");
+    return `${API_BASE_URL}${cleaned.startsWith("/") ? "" : "/"}${cleaned}`;
+  };
+
   const formatDate = (dateString?: string) => {
     if (!dateString) return "-";
     const d = new Date(dateString);
@@ -109,7 +115,7 @@ export default function PrintReport({ patientId, onClose }: PrintReportProps) {
           <div style={{ textAlign: 'center' }}>
             {report.radiologist_signature && (
               <img
-                src={report.radiologist_signature}
+                src={imgUrl(report.radiologist_signature)}
                 alt="Signature"
                 style={{ height: '60px', objectFit: 'contain', marginBottom: '5px' }}
               />

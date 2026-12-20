@@ -21,6 +21,12 @@ export default function WorklistPage() {
   const formRef = useRef<DoctorReportModalRef>(null);
   const [saving, setSaving] = useState(false);
 
+  const imgUrl = (url?: string | null) => {
+    if (!url) return "";
+    const cleaned = url.replace(/^https?:\/\/(127\.0\.0\.1|localhost):\d+/, "");
+    return `${API_BASE_URL}${cleaned.startsWith("/") ? "" : "/"}${cleaned}`;
+  };
+
   async function load() {
     setLoading(true);
     try {
@@ -170,7 +176,7 @@ export default function WorklistPage() {
 
                         <button className="btn btn-ghost" style={{ padding: '4px 8px', fontSize: 13, color: '#2563eb' }} onClick={() => {
                           if (!p?.file_url && !st.study_instance_uid) return alert("No file uploaded.");
-                          if (p?.file_type === "image" && p?.file_url) setImagePreview({ url: p.file_url, name: p.name });
+                          if (p?.file_type === "image" && p?.file_url) setImagePreview({ url: imgUrl(p.file_url), name: p.name });
                           else window.open(`https://radiology-ohif-jie6hohvx-unknown-268f.vercel.app/viewer?StudyInstanceUIDs=${st.study_instance_uid}`, '_blank');
                         }}>
                           <UploadCloud size={14} style={{ marginRight: 4 }} /> View File
@@ -231,22 +237,3 @@ export default function WorklistPage() {
           </div>
         </div>
       )}
-
-      {viewReportPatientId && (
-        <PrintReport
-          patientId={viewReportPatientId}
-          onClose={() => setViewReportPatientId(null)}
-        />
-      )}
-
-      {imagePreview && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000 }}>
-          <div style={{ position: 'relative', maxWidth: '90%', maxHeight: '90%' }}>
-            <button onClick={() => setImagePreview(null)} style={{ position: 'absolute', top: -40, right: 0, background: 'none', border: 'none', color: 'white', cursor: 'pointer' }}><X size={32} /></button>
-            <img src={imagePreview.url} alt={imagePreview.name} style={{ maxWidth: '100%', maxHeight: '80vh', objectFit: 'contain', borderRadius: '8px' }} />
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}

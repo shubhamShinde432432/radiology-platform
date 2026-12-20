@@ -285,6 +285,8 @@ if os.path.isdir(frontend_dist):
 
     @app.get("/{full_path:path}")
     async def serve_spa(full_path: str):
+        if full_path.startswith("uploads/") or full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not Found")
         candidate = os.path.join(frontend_dist, full_path)
         if os.path.isfile(candidate):
             return FileResponse(candidate)

@@ -135,3 +135,8 @@ export async function apiRequest<T = unknown>(
 
   return data as T;
 }
+export function resolveUploadUrl(url?: string | null): string {
+  if (!url) return "";
+  const cleaned = url.replace(/^https?:\/\/(127\.0\.0\.1|localhost):\d+/, "");
+  return ${API_BASE_URL};
+}

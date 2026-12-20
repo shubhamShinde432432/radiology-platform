@@ -9,7 +9,7 @@ import {
   listCentres,
   type DiagnosticCentre,
 } from "../api/centres";
-import { ApiError, getStoredUser } from "../api/client";
+import { ApiError, API_BASE_URL, getStoredUser } from "../api/client";
 import type { AuthUser } from "../api/auth";
 import { Eye, UploadCloud, FileText, X, Printer } from "lucide-react";
 import PatientHistoryModal from "../components/PatientHistoryModal";
@@ -46,6 +46,12 @@ export default function PatientsPage() {
   
   const [reportPatient, setReportPatient] = useState<{ id: number; name: string } | null>(null);
   const [printPatientId, setPrintPatientId] = useState<number | null>(null);
+
+  const imgUrl = (url?: string | null) => {
+    if (!url) return "";
+    const cleaned = url.replace(/^https?:\/\/(127\.0\.0\.1|localhost):\d+/, "");
+    return `${API_BASE_URL}${cleaned.startsWith("/") ? "" : "/"}${cleaned}`;
+  };
 
   async function load() {
     setLoading(true);
@@ -397,7 +403,7 @@ export default function PatientsPage() {
                             }
 
                             if (p.file_type === "image" && p.file_url) {
-                              setImagePreview({ url: p.file_url, name: p.name });
+                              setImagePreview({ url: imgUrl(p.file_url), name: p.name });
                             } else {
                               window.open(`https://radiology-ohif-jie6hohvx-unknown-268f.vercel.app/viewer?StudyInstanceUIDs=${p.study_instance_uid}`, '_blank');
                             }
