@@ -5,10 +5,10 @@ Radiology Platform - Backend Entry Point
 import os
 import shutil
 import datetime
-from fastapi import FastAPI, UploadFile, File, Depends, HTTPException
+from fastapi import FastAPI, UploadFile, File, Depends, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
@@ -36,28 +36,50 @@ from app.routers import password_reset as password_reset_router
 from app.routers import consents as consents_router
 
 app = FastAPI(title="Radiology Platform API", version="0.1.0")
+
+
 @app.on_event("startup")
 def init_tables():
     Base.metadata.create_all(bind=engine)
 
+
 # -------------------------------------------------------------------
-# CORS — must be added BEFORE routers and before any middleware that
-# can short-circuit. Explicit origins + allow_credentials=True safe.
+# CORS — explicit origins only (no wildcard with credentials).
+# Update ALLOWED_ORIGINS if your Vercel URL changes.
 # -------------------------------------------------------------------
 ALLOWED_ORIGINS = [
     "https://radiology-platform-logo.vercel.app",
+    "https://radiology-platform-loqq-mjiy71s3c-unknown-268f.vercel.app",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
-    "*",
 ]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=True,
+    allow_credentials=False,  # Bearer-token auth, not cookies
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# -------------------------------------------------------------------
+# Global exception handler — ensures 500s still carry CORS headers
+# so the browser doesn't mask the real backend error as a CORS error.
+# -------------------------------------------------------------------
+@app.exception_handler(Exception)
+async def catch_all_exception(request: Request, exc: Exception):
+    origin = request.headers.get("Origin")
+    headers = {}
+    if origin in ALLOWED_ORIGINS:
+        headers["Access-Control-Allow-Origin"] = origin
+        headers["Access-Control-Allow-Credentials"] = "false"
+    return JSONResponse(
+        status_code=500,
+        content={"detail": f"Server error: {str(exc)}"},
+        headers=headers,
+    )
+
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
