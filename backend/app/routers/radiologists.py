@@ -123,7 +123,7 @@ def create_radiologist_with_user(
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(signature_file.file, buffer)
             
-        signature_url = f"http://127.0.0.1:8000/uploads/{unique_filename}"
+        signature_url = f"/uploads/{filename}"
 
     try:
         radiologist = Radiologist(
