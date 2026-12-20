@@ -62,35 +62,36 @@ export default function PrintReport({ patientId, onClose }: PrintReportProps) {
         {/* LARGE BLANK HEADER SPACE */}
         <div style={{ height: '150px' }}></div>
 
-        {/* PATIENT DETAILS TABLE */}
-        <table style={{ width: '100%', fontSize: '13px', marginBottom: '20px', borderCollapse: 'collapse' }}>
+        {/* PATIENT DETAILS TABLE — bordered */}
+        <table style={{
+          width: '100%', fontSize: '13px', marginBottom: '20px',
+          borderCollapse: 'collapse', border: '1px solid #000'
+        }}>
           <tbody>
             <tr>
-              <td style={{ padding: '4px 0', width: '18%' }}><strong>Patient Name :</strong></td>
-              <td style={{ padding: '4px 0', width: '32%' }}>{report.patient_name || "-"}</td>
-              <td style={{ padding: '4px 0', width: '18%' }}><strong>Patient ID :</strong></td>
-              <td style={{ padding: '4px 0', width: '32%' }}>{report.patient_mrn || "-"}</td>
+              <td style={{ padding: '6px 8px', width: '18%', border: '1px solid #000' }}><strong>Patient Name :</strong></td>
+              <td style={{ padding: '6px 8px', width: '32%', border: '1px solid #000' }}>{report.patient_name || "-"}</td>
+              <td style={{ padding: '6px 8px', width: '18%', border: '1px solid #000' }}><strong>Patient ID :</strong></td>
+              <td style={{ padding: '6px 8px', width: '32%', border: '1px solid #000' }}>{report.patient_mrn || "-"}</td>
             </tr>
             <tr>
-              <td style={{ padding: '4px 0' }}><strong>Age / Gender :</strong></td>
-              <td style={{ padding: '4px 0' }}>{report.patient_age ?? "-"} / {report.patient_gender || "-"}</td>
-              <td style={{ padding: '4px 0' }}><strong>Date :</strong></td>
-              <td style={{ padding: '4px 0' }}>{formatDate(report.finalized_at || report.created_at)}</td>
+              <td style={{ padding: '6px 8px', border: '1px solid #000' }}><strong>Age / Gender :</strong></td>
+              <td style={{ padding: '6px 8px', border: '1px solid #000' }}>{report.patient_age ?? "-"} / {report.patient_gender || "-"}</td>
+              <td style={{ padding: '6px 8px', border: '1px solid #000' }}><strong>Date :</strong></td>
+              <td style={{ padding: '6px 8px', border: '1px solid #000' }}>{formatDate(report.finalized_at || report.created_at)}</td>
             </tr>
             <tr>
-              <td style={{ padding: '4px 0' }}><strong>Refd By :</strong></td>
-              <td style={{ padding: '4px 0' }}>{report.patient_referring_doctor || "-"}</td>
-              <td style={{ padding: '4px 0' }}><strong>Modality :</strong></td>
-              <td style={{ padding: '4px 0' }}>{report.modality || "-"}</td>
+              <td style={{ padding: '6px 8px', border: '1px solid #000' }}><strong>Refd By :</strong></td>
+              <td style={{ padding: '6px 8px', border: '1px solid #000' }}>{report.patient_referring_doctor || "-"}</td>
+              <td style={{ padding: '6px 8px', border: '1px solid #000' }}><strong>Modality :</strong></td>
+              <td style={{ padding: '6px 8px', border: '1px solid #000' }}>{report.modality || "-"}</td>
             </tr>
             <tr>
-              <td style={{ padding: '4px 0' }}><strong>Study :</strong></td>
-              <td colSpan={3} style={{ padding: '4px 0' }}>{report.body_part || "-"}</td>
+              <td style={{ padding: '6px 8px', border: '1px solid #000' }}><strong>Study :</strong></td>
+              <td colSpan={3} style={{ padding: '6px 8px', border: '1px solid #000' }}>{report.body_part || "-"}</td>
             </tr>
           </tbody>
         </table>
-
-        <hr style={{ margin: '15px 0', borderTop: '1px solid #ccc' }} />
 
         <div style={{ marginBottom: '20px' }}>
           <h3 style={{ fontSize: '14px', fontWeight: 'bold', textDecoration: 'underline', marginBottom: '10px' }}>Findings:</h3>
