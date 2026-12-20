@@ -21,6 +21,15 @@ class ReportCreate(BaseModel):
 class ReportUpdate(BaseModel):
     findings: str | None = None
     impression: str | None = None
+    # Patient fields (editable from the report modal)
+    patient_name: str | None = None
+    patient_mrn: str | None = None
+    patient_age: int | None = None
+    patient_gender: str | None = None
+    patient_referring_doctor: str | None = None
+    patient_phone: str | None = None
+    patient_history: str | None = None
+    body_part: str | None = None
 
 class ReportResponse(BaseModel):
     id: int
@@ -45,6 +54,8 @@ class ReportResponse(BaseModel):
     patient_age: int | None = None
     patient_gender: str | None = None
     patient_referring_doctor: str | None = None
+    patient_phone: str | None = None
+    patient_history: str | None = None
 
     diagnostic_centre_name: str | None = None
     diagnostic_centre_address: str | None = None
@@ -105,7 +116,9 @@ def _enrich_report(db: Session, report: Report, study: Study, patient: Patient) 
     payload.patient_age = patient.age
     payload.patient_gender = patient.gender
     payload.patient_referring_doctor = patient.referring_doctor
-    
+    payload.patient_phone = patient.phone
+    payload.patient_history = patient.history
+
     if rad:
         payload.radiologist_signature = rad.signature_url
         payload.radiologist_registration = rad.registration_number
@@ -145,7 +158,7 @@ def list_reports(
         study = _load_study_or_404(db, r.study_id)
         patient = _load_patient_or_500(db, study.patient_id)
         result.append(_enrich_report(db, r, study, patient))
-            
+
     return result
 
 @router.get("/by-study/{study_id}", response_model=ReportResponse | None)
@@ -218,6 +231,7 @@ def update_report(
         raise HTTPException(status_code=404, detail="Report not found.")
 
     study = _load_study_or_404(db, report.study_id)
+    patient = _load_patient_or_500(db, study.patient_id)
 
     # Radiologist must own the study; Admin can edit any
     if user.role.upper() == "RADIOLOGIST":
@@ -230,17 +244,37 @@ def update_report(
             detail="Only draft or final reports can be edited.",
         )
 
+    # --- Report content ---
     if payload.findings is not None:
         report.findings = payload.findings
     if payload.impression is not None:
         report.impression = payload.impression
+
+    # --- Patient details (editable from the report modal) ---
+    if payload.patient_name is not None:
+        patient.name = payload.patient_name
+    if payload.patient_mrn is not None:
+        patient.mrn = payload.patient_mrn
+    if payload.patient_age is not None:
+        patient.age = payload.patient_age
+    if payload.patient_gender is not None:
+        patient.gender = payload.patient_gender
+    if payload.patient_referring_doctor is not None:
+        patient.referring_doctor = payload.patient_referring_doctor
+    if payload.patient_phone is not None:
+        patient.phone = payload.patient_phone
+    if payload.patient_history is not None:
+        patient.history = payload.patient_history
+    if payload.body_part is not None:
+        study.body_part = payload.body_part
+        patient.body_part = payload.body_part
 
     if study.workflow_status not in ("FINAL", "DELIVERED"):
         study.workflow_status = "REPORTING"
 
     db.commit()
     db.refresh(report)
-    return report
+    return _enrich_report(db, report, study, patient)
 
 @router.post("/{report_id}/finalize", response_model=ReportResponse)
 def finalize_report(

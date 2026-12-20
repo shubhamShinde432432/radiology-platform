@@ -23,6 +23,8 @@ export interface Report {
   patient_age?: number | null;
   patient_gender?: string | null;
   patient_referring_doctor?: string | null;
+  patient_phone?: string | null;
+  patient_history?: string | null;
 
   diagnostic_centre_name?: string | null;
   diagnostic_centre_address?: string | null;
@@ -38,6 +40,14 @@ export interface ReportCreate {
 export interface ReportUpdate {
   findings?: string | null;
   impression?: string | null;
+  patient_name?: string | null;
+  patient_mrn?: string | null;
+  patient_age?: number | null;
+  patient_gender?: string | null;
+  patient_referring_doctor?: string | null;
+  patient_phone?: string | null;
+  patient_history?: string | null;
+  body_part?: string | null;
 }
 
 export async function listReports(): Promise<Report[]> {

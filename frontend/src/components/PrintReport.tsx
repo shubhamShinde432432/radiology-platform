@@ -82,9 +82,7 @@ export default function PrintReport({ patientId, onClose }: PrintReportProps) {
             </tr>
             <tr>
               <td style={{ padding: '6px 8px', border: '1px solid #000' }}><strong>Refd By :</strong></td>
-              <td style={{ padding: '6px 8px', border: '1px solid #000' }}>{report.patient_referring_doctor || "-"}</td>
-              <td style={{ padding: '6px 8px', border: '1px solid #000' }}><strong>Modality :</strong></td>
-              <td style={{ padding: '6px 8px', border: '1px solid #000' }}>{report.modality || "-"}</td>
+              <td colSpan={3} style={{ padding: '6px 8px', border: '1px solid #000' }}>{report.patient_referring_doctor || "-"}</td>
             </tr>
             <tr>
               <td style={{ padding: '6px 8px', border: '1px solid #000' }}><strong>Study :</strong></td>
