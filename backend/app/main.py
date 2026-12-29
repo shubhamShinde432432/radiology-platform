@@ -35,7 +35,7 @@ from app.routers import emergency as emergency_router
 from app.routers import password_reset as password_reset_router
 from app.routers import consents as consents_router
 
-app = FastAPI(title="Radiology Platform API", version="0.1.0")
+app = FastAPI(title="Radiology Platform API", version="0.1.0", redirect_slashes=False)
 
 
 @app.on_event("startup")
@@ -56,32 +56,16 @@ ALLOWED_ORIGINS = [
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https://.*\.vercel\.app|http://localhost:5173|http://127\.0\.0\.1:5173",
+    allow_origins=[
+        "https://y-platform-loqq.vercel.app",
+        "https://radiology-platform-logo.vercel.app",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
-)
-
-
-# -------------------------------------------------------------------
-# Global exception handler â€” ensures 500s still carry CORS headers
-# so the browser doesn't mask the real backend error as a CORS error.
-# -------------------------------------------------------------------
-@app.exception_handler(Exception)
-async def catch_all_exception(request: Request, exc: Exception):
-    origin = request.headers.get("Origin")
-    headers = {}
-    if origin in ALLOWED_ORIGINS:
-        headers["Access-Control-Allow-Origin"] = origin
-        headers["Access-Control-Allow-Credentials"] = "false"
-    return JSONResponse(
-        status_code=500,
-        content={"detail": f"Server error: {str(exc)}"},
-        headers=headers,
-    )
-
-
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+))
 UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
@@ -341,4 +325,5 @@ if os.path.isdir(frontend_dist):
         if os.path.isfile(candidate):
             return FileResponse(candidate)
         return FileResponse(os.path.join(frontend_dist, "index.html"))
+
 
