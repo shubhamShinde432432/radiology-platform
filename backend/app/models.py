@@ -5,6 +5,7 @@ Uses SQLAlchemy 2.0 declarative style.
 
 from datetime import datetime
 from sqlalchemy import (
+    LargeBinary,
     Boolean,
     Column,
     DateTime,
