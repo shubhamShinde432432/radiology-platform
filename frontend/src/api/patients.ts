@@ -74,7 +74,7 @@ export async function uploadDicom(patientId: number, file: File): Promise<{ stud
   formData.append("file", file);
 
   const token = getToken();
-  const response = await fetch(`${API_BASE_URL}/api/patients/${patientId}/dicom-db-db`, {
+  const response = await fetch(`${API_BASE_URL}/api/patients/${patientId}/dicom-db`, {
     method: "POST",
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -88,4 +88,6 @@ export async function uploadDicom(patientId: number, file: File): Promise<{ stud
 
   return response.json();
 }
+
+
 
