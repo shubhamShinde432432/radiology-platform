@@ -54,6 +54,20 @@ ALLOWED_ORIGINS = [
     "http://127.0.0.1:5173",
 ]
 
+
+@app.exception_handler(Exception)
+async def catch_all_exception(request: Request, exc: Exception):
+    origin = request.headers.get("Origin")
+    headers = {}
+    if origin:
+        headers["Access-Control-Allow-Origin"] = origin
+        headers["Access-Control-Allow-Credentials"] = "true"
+    return JSONResponse(
+        status_code=500,
+        content={"detail": f"Server error: {str(exc)}"},
+        headers=headers,
+    )
+
 app.add_middleware(
     CORSMiddleware,
     allow_origin_regex=r"https://.*\.vercel\.app",
@@ -321,5 +335,6 @@ if os.path.isdir(frontend_dist):
         if os.path.isfile(candidate):
             return FileResponse(candidate)
         return FileResponse(os.path.join(frontend_dist, "index.html"))
+
 
 
