@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 import { getToken, API_BASE_URL } from '../api/client';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 import { Printer, X } from 'lucide-react';
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 interface PrintReportProps {
   patientId: number;
   onClose: () => void;
@@ -68,7 +71,7 @@ export default function PrintReport({ patientId, onClose }: PrintReportProps) {
         {/* LARGE BLANK HEADER SPACE */}
         <div style={{ height: '150px' }}></div>
 
-        {/* PATIENT DETAILS TABLE — bordered */}
+        {/* PATIENT DETAILS TABLE â€” bordered */}
         <table style={{
           width: '100%', fontSize: '13px', marginBottom: '20px',
           borderCollapse: 'collapse', border: '1px solid #000'
