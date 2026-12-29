@@ -1,4 +1,4 @@
-"""
+﻿"""
 Radiology Platform - Backend Entry Point
 """
 
@@ -44,7 +44,7 @@ def init_tables():
 
 
 # -------------------------------------------------------------------
-# CORS — explicit origins only (no wildcard with credentials).
+# CORS â€” explicit origins only (no wildcard with credentials).
 # Update ALLOWED_ORIGINS if your Vercel URL changes.
 # -------------------------------------------------------------------
 ALLOWED_ORIGINS = [
@@ -56,7 +56,7 @@ ALLOWED_ORIGINS = [
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https://radiology-platform-.*\.vercel\.app|http://localhost:5173|http://127\.0\.0\.1:5173",
+    allow_origin_regex=r"https://.*\.vercel\.app|http://localhost:5173|http://127\.0\.0\.1:5173",
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -64,7 +64,7 @@ app.add_middleware(
 
 
 # -------------------------------------------------------------------
-# Global exception handler — ensures 500s still carry CORS headers
+# Global exception handler â€” ensures 500s still carry CORS headers
 # so the browser doesn't mask the real backend error as a CORS error.
 # -------------------------------------------------------------------
 @app.exception_handler(Exception)
@@ -260,7 +260,7 @@ async def upload_dicom_file(
 
 
 # -------------------------------------------------------------------
-# Routers — all include_router calls AFTER app is created
+# Routers â€” all include_router calls AFTER app is created
 # -------------------------------------------------------------------
 app.include_router(auth_router.router)
 app.include_router(dc_router.router)
