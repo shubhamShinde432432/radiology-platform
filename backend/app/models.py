@@ -162,3 +162,4 @@ class Consent(Base):
     mobile = Column(String(30), nullable=True)
     agreed_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
+
