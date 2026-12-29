@@ -1,10 +1,10 @@
-"""
+﻿"""
 Radiology Platform - Database Models
 Uses SQLAlchemy 2.0 declarative style.
 """
 
 from datetime import datetime
-from sqlalchemy import (
+from sqlalchemy import LargeBinary, (
     Boolean,
     Column,
     DateTime,
@@ -71,6 +71,7 @@ class Patient(Base):
     history = Column(Text, nullable=True)
     file_url = Column(String(255), nullable=True)
     file_type = Column(String(20), nullable=True)
+    file_data = Column(LargeBinary, nullable=True)
     status = Column(String(30), default="SENT", nullable=False)
     priority = Column(String(20), default="ROUTINE", nullable=False)
     body_part = Column(String(60), nullable=True)  # ADDED

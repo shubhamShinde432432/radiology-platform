@@ -262,6 +262,56 @@ async def upload_dicom_file(
 # -------------------------------------------------------------------
 # Routers â€” all include_router calls AFTER app is created
 # -------------------------------------------------------------------
+@app.post("/api/patients/{patient_id}/dicom-db")
+async def upload_dicom_to_db(
+    patient_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    patient = db.query(Patient).filter(Patient.id == patient_id).first()
+    if not patient:
+        raise HTTPException(status_code=404, detail="Patient not found")
+
+    data = await file.read()
+    safe_filename = f"patient_{patient_id}_{file.filename}"
+    is_dicom = file.filename.lower().endswith(".dcm") or file.filename.lower().endswith(".zip")
+    file_type = "dicom" if is_dicom else "image"
+
+    patient.file_url = f"/api/uploads/{safe_filename}"
+    patient.file_type = file_type
+    patient.file_data = data
+
+    fake_uid = f"1.2.840.113619.2.55.3.{patient_id}{int(datetime.datetime.now().timestamp())}"
+    existing_study = db.query(Study).filter(Study.patient_id == patient.id).first()
+    if existing_study:
+        existing_study.study_instance_uid = fake_uid
+        if not existing_study.body_part and patient.body_part:
+            existing_study.body_part = patient.body_part
+    else:
+        db.add(Study(
+            patient_id=patient.id,
+            accession_number=f"ACC-{patient.id}-{int(datetime.datetime.now().timestamp())}",
+            modality="OT",
+            body_part=patient.body_part,
+            status="PENDING",
+            workflow_status="PENDING",
+            study_instance_uid=fake_uid
+        ))
+    db.commit()
+
+    return {"study_instance_uid": fake_uid, "file_url": patient.file_url, "file_type": file_type}
+
+
+@app.get("/api/uploads/{filename}")
+def serve_upload_from_db(filename: str, db: Session = Depends(get_db)):
+    from fastapi.responses import Response
+    patient = db.query(Patient).filter(Patient.file_url == f"/api/uploads/{filename}").first()
+    if not patient or not getattr(patient, "file_data", None):
+        raise HTTPException(status_code=404, detail="File not found")
+    media = "application/dicom" if filename.lower().endswith((".dcm", ".zip")) else "application/octet-stream"
+    return Response(content=patient.file_data, media_type=media)
+
 app.include_router(auth_router.router)
 app.include_router(dc_router.router)
 app.include_router(rad_router.router)
@@ -291,3 +341,4 @@ if os.path.isdir(frontend_dist):
         if os.path.isfile(candidate):
             return FileResponse(candidate)
         return FileResponse(os.path.join(frontend_dist, "index.html"))
+
