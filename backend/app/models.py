@@ -4,7 +4,7 @@ Uses SQLAlchemy 2.0 declarative style.
 """
 
 from datetime import datetime
-from sqlalchemy import LargeBinary, (
+from sqlalchemy import (
     Boolean,
     Column,
     DateTime,
@@ -161,3 +161,4 @@ class Consent(Base):
     designation = Column(String(100), nullable=True)
     mobile = Column(String(30), nullable=True)
     agreed_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
