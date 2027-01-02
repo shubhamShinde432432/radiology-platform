@@ -1,4 +1,4 @@
-"""
+﻿"""
 Radiology Platform - Radiologists Router
 """
 
@@ -61,7 +61,7 @@ def create_radiologist(
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(signature_file.file, buffer)
             
-        signature_url = f"http://127.0.0.1:8000/uploads/{unique_filename}"
+        signature_url = f"/uploads/{unique_filename}"
 
     radiologist = Radiologist(
         name=name.strip(),
@@ -123,7 +123,7 @@ def create_radiologist_with_user(
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(signature_file.file, buffer)
             
-        signature_url = f"/uploads/{filename}"
+        signature_url = f"/uploads/{unique_filename}"
 
     try:
         radiologist = Radiologist(
@@ -159,3 +159,4 @@ def create_radiologist_with_user(
         "user_id": user.id,
         "username": user.username
     }
+
